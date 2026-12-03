@@ -35,10 +35,25 @@
 	<url>https://github.com/mosip/mosip-ref-impl</url>
 
 	<dependencies>
-		<!-- kernel-core: SPI + logging (commons). Version from parent ${kernel.core.version}. -->
+		<!--
+			kernel-core: SPI + logging (commons). Version from parent ${kernel.core.version}.
+			Exclude PDFBox / openhtmltopdf — this scanner never uses them. kernel-core still
+			pulls PDFBox 2; the fat JAR would otherwise shade it onto a host that already
+			uses PDFBox 3 (binary-incompatible). Host service owns the PDFBox version.
+		-->
 		<dependency>
 			<groupId>io.mosip.kernel</groupId>
 			<artifactId>kernel-core</artifactId>
+			<exclusions>
+				<exclusion>
+					<groupId>org.apache.pdfbox</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+				<exclusion>
+					<groupId>com.openhtmltopdf</groupId>
+					<artifactId>openhtmltopdf-pdfbox</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<!-- clamav-client: ClamAV daemon client. Version from parent ${clamav.client.version}. License: MIT. -->
 		<dependency>
