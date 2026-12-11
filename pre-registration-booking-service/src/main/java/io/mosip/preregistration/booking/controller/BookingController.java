@@ -185,8 +185,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<BookingRegistrationDTO>> getAppointments(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
-				"In appointmentDetails method of Booking controller to fetch appointment details for preRegID: "
-						+ preRegistrationId);
+				"In appointmentDetails method of Booking controller to fetch appointment details");
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.getAppointmentDetails(preRegistrationId));
 
 	}
@@ -211,7 +210,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> cancelBook(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
-				"In cancelBook method of Booking controller to cancel the appointment for object: " + preRegistrationId);
+				"In cancelBook method of Booking controller to cancel the appointment");
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(bookingService.cancelAppointment(preRegistrationId));
 	}
@@ -236,7 +235,7 @@ public class BookingController {
 	public ResponseEntity<MainResponseDTO<CancelBookingResponseDTO>> cancelAppointmentBatch(
 			@PathVariable("preRegistrationId") String preRegistrationId) {
 		log.info("sessionId", "idType", "id",
-				"In cancelAppointmentBatch method of Booking controller to cancel the appointment for object: " + preRegistrationId+" triggered by batch job");
+				"In cancelAppointmentBatch method of Booking controller to cancel the appointment triggered by batch job");
 		return ResponseEntity.status(HttpStatus.OK)
 				.body(bookingService.cancelAppointmentBatch(preRegistrationId));
 	}
@@ -260,7 +259,7 @@ public class BookingController {
 	})
 	public ResponseEntity<MainResponseDTO<DeleteBookingDTO>> discardIndividual(
 			@RequestParam(value = "preRegistrationId") String preId) {
-		log.info("sessionId", "idType", "id", "In Booking controller for deletion of booking with preId " + preId);
+		log.info("sessionId", "idType", "id", "In Booking controller for deletion of booking");
 
 		return ResponseEntity.status(HttpStatus.OK).body(bookingService.deleteBooking(preId));
 	}
