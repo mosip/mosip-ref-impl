@@ -644,7 +644,8 @@ public class BookingServiceUtil {
 				if (localDate.isBefore(date)) {
 					throw new InvalidDateTimeFormatException(
 							ErrorCodes.PRG_BOOK_RCI_031.getCode(), ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage()
-									+ " found for - " + requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+									+ " found for - " + GenericUtil.maskIdentifier(
+											requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 							null);
 				} else if (localDate.isEqual(date) && (requestMap.get(RequestCodes.FROM_SLOT_TIME.getCode()) != null
 						&& !requestMap.get(RequestCodes.FROM_SLOT_TIME.getCode()).isEmpty())) {
@@ -653,7 +654,8 @@ public class BookingServiceUtil {
 					if (localTime.isBefore(time)) {
 						throw new InvalidDateTimeFormatException(ErrorCodes.PRG_BOOK_RCI_031.getCode(),
 								ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage() + " found for - "
-										+ requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+										+ GenericUtil.maskIdentifier(
+												requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 								null);
 					}
 				}
@@ -662,7 +664,8 @@ public class BookingServiceUtil {
 			log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(ex));
 			throw new InvalidDateTimeFormatException(ErrorCodes.PRG_BOOK_RCI_031.getCode(),
 					ErrorMessages.INVALID_BOOKING_DATE_TIME.getMessage() + " found for preregistration id - "
-							+ requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode()),
+							+ GenericUtil.maskIdentifier(
+									requestMap.get(RequestCodes.PRE_REGISTRAION_ID.getCode())),
 					null);
 		}
 		return true;
@@ -717,7 +720,7 @@ public class BookingServiceUtil {
 		String uriBuilder = builder.build().encode().toUriString();
 		HttpHeaders headers = new HttpHeaders();
 		HttpEntity<?> entity = new HttpEntity<>(headers);
-		log.info("sessionId", "idType", "id", "In call to prereg rest service :" + uriBuilder);
+		log.info("sessionId", "idType", "id", "In call to prereg rest service :" + preRegResourceUrl + "/applications/status/");
 		try {
 			ResponseEntity<MainResponseDTO<String>> responseEntity = restTemplate.exchange(uriBuilder, HttpMethod.GET, entity,
 					new ParameterizedTypeReference<MainResponseDTO<String>>() {
@@ -735,7 +738,7 @@ public class BookingServiceUtil {
 					}	
 				}	
 			}
-			log.info("sessionId", "idType", "id", "In call to demographic rest service :" + uriBuilder);
+			log.info("sessionId", "idType", "id", "In call to demographic rest service :" + preRegResourceUrl + "/applications/status/");
 		} catch (Exception ex) {
 			log.debug("Rest call exception " + ExceptionUtils.getStackTrace(ex));
 			throw new RestClientException("rest call failed");
