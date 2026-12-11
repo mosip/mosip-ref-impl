@@ -90,7 +90,6 @@ import io.mosip.preregistration.core.util.UUIDGeneratorUtil;
 import io.mosip.preregistration.core.util.ValidationUtil;
 import io.mosip.preregistration.core.common.service.UserDetailsService;
 import io.mosip.preregistration.core.exception.UserLookupException;
-import io.mosip.preregistration.core.util.GenericUtil;
 
 /**
  * This class provides the utility methods for Booking application.
@@ -553,7 +552,6 @@ public class BookingServiceUtil {
 	}
 
 	private String resolveEffectiveCrBy(String userId) {
-		String maskedUserId = GenericUtil.maskIdentifier(userId);
 		/*
 		 * getOrCreateInternalUserId returns null for a null or blank id rather than
 		 * throwing, so without this guard a missing authenticated user would flow
@@ -571,12 +569,11 @@ public class BookingServiceUtil {
 			boolean canonicalApplied = effectiveCrBy != null && !effectiveCrBy.isBlank()
 					&& !effectiveCrBy.trim().equals(userId == null ? "" : userId.trim());
 			log.info("sessionId", "idType", "id",
-					"Resolved effective user id for booking write. maskedUserId=" + maskedUserId
-							+ ", canonicalApplied=" + canonicalApplied);
+					"Resolved effective user id for booking write. canonicalApplied=" + canonicalApplied);
 			return effectiveCrBy;
 		} catch (UserLookupException ex) {
 			log.warn("sessionId", "idType", "id",
-					"Failed to resolve effective booking user id for " + maskedUserId);
+					"Failed to resolve effective booking user id");
 			throw new AppointmentBookingFailedException(ErrorCodes.PRG_BOOK_RCI_005.getCode(),
 					ErrorMessages.APPOINTMENT_BOOKING_FAILED.getMessage());
 		}
@@ -717,7 +714,7 @@ public class BookingServiceUtil {
 		String uriBuilder = builder.build().encode().toUriString();
 		HttpHeaders headers = new HttpHeaders();
 		HttpEntity<?> entity = new HttpEntity<>(headers);
-		log.info("sessionId", "idType", "id", "In call to prereg rest service :" + uriBuilder);
+		log.info("sessionId", "idType", "id", "In call to prereg rest service :" + preRegResourceUrl + "/applications/status/");
 		try {
 			ResponseEntity<MainResponseDTO<String>> responseEntity = restTemplate.exchange(uriBuilder, HttpMethod.GET, entity,
 					new ParameterizedTypeReference<MainResponseDTO<String>>() {
@@ -735,7 +732,7 @@ public class BookingServiceUtil {
 					}	
 				}	
 			}
-			log.info("sessionId", "idType", "id", "In call to demographic rest service :" + uriBuilder);
+			log.info("sessionId", "idType", "id", "In call to demographic rest service :" + preRegResourceUrl + "/applications/status/");
 		} catch (Exception ex) {
 			log.debug("Rest call exception " + ExceptionUtils.getStackTrace(ex));
 			throw new RestClientException("rest call failed");

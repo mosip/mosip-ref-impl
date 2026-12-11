@@ -285,7 +285,7 @@ public class BookingService implements BookingServiceIntf {
 		boolean isSaveSuccess = false;
 		synchronized (bookingLock) {
 
-			log.info("Sync block :", preRegistrationId, " Start", "");
+			log.info("sessionId", "idType", "id", "Sync block : Start");
 
 			BookingStatusDTO response = new BookingStatusDTO();
 			try {
@@ -391,7 +391,7 @@ public class BookingService implements BookingServiceIntf {
 			}
 			responseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 			responseDTO.setResponse(response);
-			log.info("Sync block :", preRegistrationId, " End", "");
+			log.info("sessionId", "idType", "id", "Sync block : End");
 			return responseDTO;
 		}
 	}
@@ -413,8 +413,7 @@ public class BookingService implements BookingServiceIntf {
 		bookingLock.setTimeslot(bookingRequestDTOs.getRequest().getBookingRequest().get(0).getSlotFromTime());
 
 		synchronized (bookingLock) {
-			log.info("Sync block :", bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId(),
-					" Start", "");
+			log.info("sessionId", "idType", "id", "Sync block : Start");
 			MainResponseDTO<BookingStatus> responseDTO = new MainResponseDTO<>();
 			BookingStatus response = new BookingStatus();
 			responseDTO.setId(idUrlBookAppointment);
@@ -535,8 +534,7 @@ public class BookingService implements BookingServiceIntf {
 			responseDTO.setResponsetime(serviceUtil.getCurrentResponseTime());
 			response.setBookingStatusResponse(respList);
 			responseDTO.setResponse(response);
-			log.info("Sync block :", bookingRequestDTOs.getRequest().getBookingRequest().get(0).getPreRegistrationId(),
-					" End", "");
+			log.info("sessionId", "idType", "id", "Sync block : End");
 			return responseDTO;
 		}
 	}
@@ -664,8 +662,7 @@ public class BookingService implements BookingServiceIntf {
 							bookingEntity.getCrBy());
 				} catch (Exception migrationEx) {
 					log.error("sessionId", "idType", "id",
-							"Identity migration failed for preRegistrationId " + preRegistrationId
-									+ ", booking continues - " + migrationEx.getMessage());
+							"Identity migration failed, booking continues - " + migrationEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 				}
 				/* Reduce Availability */
@@ -740,8 +737,7 @@ public class BookingService implements BookingServiceIntf {
 								effectiveUserId);
 					} catch (Exception migrationEx) {
 						log.error("sessionId", "idType", "id",
-								"Identity migration failed for preRegistrationId " + preRegistrationId
-										+ ", cancellation continues - " + migrationEx.getMessage());
+								"Identity migration failed, cancellation continues - " + migrationEx.getMessage());
 						log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 					}
 					/* Deleting the canceled booking */
@@ -814,8 +810,7 @@ public class BookingService implements BookingServiceIntf {
 					applicationIdentityMigrationService.migrateRawUserToEffectiveUser(preregId,
 							registrationEntityList.getCrBy());
 				} catch (Exception migrationEx) {
-					log.error("sessionId", "idType", "id", "Identity migration failed for preRegistrationId "
-							+ preregId + ", deletion continues - " + migrationEx.getMessage());
+					log.error("sessionId", "idType", "id", "Identity migration failed, deletion continues - " + migrationEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(migrationEx));
 				}
 				String str = registrationEntityList.getRegDate() + " " + registrationEntityList.getSlotFromTime();
@@ -847,8 +842,7 @@ public class BookingService implements BookingServiceIntf {
 					deleteDto.setDeletedBy(applicationIdentityMigrationService
 							.resolveEffectiveUserId(registrationEntityList.getCrBy()));
 				} catch (Exception resolveEx) {
-					log.error("sessionId", "idType", "id", "Could not resolve deletedBy for preRegistrationId "
-							+ preregId + ", field omitted - " + resolveEx.getMessage());
+					log.error("sessionId", "idType", "id", "Could not resolve deletedBy, field omitted - " + resolveEx.getMessage());
 					log.debug("sessionId", "idType", "id", ExceptionUtils.getStackTrace(resolveEx));
 				}
 
