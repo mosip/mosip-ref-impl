@@ -12,11 +12,11 @@
 	<parent>
 		<groupId>io.mosip.kernel</groupId>
 		<artifactId>kernel-ref-parent</artifactId>
-		<version>1.4.1-SNAPSHOT</version>
+		<version>1.4.0-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>kernel-smsserviceprovider-msg91</artifactId>
-	<version>1.4.1-SNAPSHOT</version>
+	<version>1.4.0-SNAPSHOT</version>
 	<name>kernel-smsserviceprovider-msg91</name>
 	<description>
 		Reference SMSServiceProvider SPI using the MSG91 HTTP API.

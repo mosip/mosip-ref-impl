@@ -72,7 +72,10 @@ mvn -pl registration-processor-external-integration-service clean install -Dmave
 Cluster-style JAR (expects config-server):
 
 ```text
-java -jar target/registration-processor-external-integration-service-1.4.1-SNAPSHOT.jar
+module=registration-processor-external-integration-service
+jar_name=$(mvn -q -f "$module/pom.xml" help:evaluate \
+  -Dexpression=project.build.finalName -DforceStdout) &&
+  java -jar "$module/target/$jar_name.jar"
 ```
 
 Laptop without config-server: `run-local` above.
