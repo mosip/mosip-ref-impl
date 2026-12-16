@@ -1,78 +1,53 @@
-## kernel-smsserviceprovider-msg91
+# kernel-smsserviceprovider-msg91
 
- [Background & Design]()
+Reference `SMSServiceProvider` using the MSG91 HTTP API.
 
- **Implementation**
-This service is provided as a reference implementation so the adopters could change this code to support their respective service provider.
+Pins live in parent [`kernel/pom.xml`](../pom.xml). Module description lives in [`pom.xml`](pom.xml) — not here.
 
-```
+- **Artifact**: `io.mosip.kernel:kernel-smsserviceprovider-msg91`
+- **SPI**: `SMSServiceProviderImpl` via `META-INF/spring.factories`
+- **Logging**: `kernel-core` (commons) — do not add `kernel-logger-logback`
+
+## Implementation
+
+Keep the SPI contract. Change `SMSServiceProviderImpl` (or an equivalent impl) for another vendor. Do not change the REST contract of consuming services.
+
+```text
 io.mosip.kernel.core.notification.spi.SMSServiceProvider
-
 ```
-The above interface is implemented in this service. Adopters are expected to be compliant to the interface  and add their implementation in the SMSServiceProviderImpl.java or create equivalent impl.
 
-Its expected that the adopters do not change the controller and the REST api.
+## Properties
 
- [API Documentation ]
- 
- ```
- mvn javadoc:javadoc
-
- ```
- 
-**Properties to be added in Spring application environment using this component**
-
-[application-dev.properties](../../config/application-dev.properties)
-
- ```
- #-----------------------------VID Properties--------------------------------------
-mosip.kernel.sms.enabled=true
-mosip.kernel.sms.country.code=91
-mosip.kernel.sms.number.min.length=10
-mosip.kernel.sms.number.max.length=10
-
-
-
-#----------msg91 gateway---------------
-mosip.kernel.sms.api=http://api.msg91.com/api/v2/sendsms
-mosip.kernel.sms.authkey=<authkey>
-mosip.kernel.sms.route=4
-mosip.kernel.sms.sender=MOSMSG
-
-auth.server.admin.validate.url=<auth server validate url>
-
- ```
- 
- **Maven Dependency**
- 
- ```
- 	<dependency>
-			<groupId>io.mosip.kernel</groupId>
-			<artifactId>kernel-smsserviceprovider-msg91</artifactId>
-			<version>${version}</version>
-		</dependency>
-
- ```
- 
-
-
-
-**Usage Sample:**
-
-Autowired interface 
-
+```text
+mosip.kernel.sms.enabled
+mosip.kernel.sms.country.code
+mosip.kernel.sms.number.min.length
+mosip.kernel.sms.number.max.length
+mosip.kernel.sms.api
+mosip.kernel.sms.authkey
+mosip.kernel.sms.route
+mosip.kernel.sms.sender
+mosip.id.validation.identity.phone
 ```
-	@Autowired
-	private VidValidator<String> vidValidatorImpl;
+
+## Usage
+
+```java
+@Autowired
+private SMSServiceProvider smsServiceProvider;
+
+smsServiceProvider.sendSms(contactNumber, contentMessage);
 ```
-Call the method 
 
-Example:
- 
- ```
-	 smsServiceProvider.sendSms(contactNumber, contentMessage);
+## Build
 
+```text
+cd kernel
+mvn -pl kernel-smsserviceprovider-msg91 clean verify -Dmaven.javadoc.skip=true -Dgpg.skip=true
 ```
-	
 
- 
+JaCoCo LINE covered ratio is gated in the parent `pom.xml`. Outbound MOSIP tokens: `kernel-auth-adapter`.
+
+## License
+
+[Mozilla Public License 2.0](../../LICENSE) — [NOTICE](../../NOTICE)
