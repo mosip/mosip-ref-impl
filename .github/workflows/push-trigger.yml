@@ -20,7 +20,6 @@ on:
       - 1.*
       - develop*
       - MOSIP*
-      - issue*
 
 jobs:
   build-maven-kernel:
