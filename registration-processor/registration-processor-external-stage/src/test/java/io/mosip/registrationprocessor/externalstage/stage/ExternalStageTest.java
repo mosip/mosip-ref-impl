@@ -21,6 +21,7 @@ import io.mosip.registration.processor.core.abstractverticle.MosipEventBus;
 import io.mosip.registration.processor.core.abstractverticle.MosipRouter;
 import io.mosip.registration.processor.core.constant.RegistrationType;
 import io.mosip.registration.processor.core.exception.ApisResourceAccessException;
+import io.mosip.registration.processor.core.exception.UnsupportedEventBusTypeException;
 import io.mosip.registration.processor.core.logger.LogDescription;
 import io.mosip.registration.processor.core.spi.restclient.RegistrationProcessorRestClientService;
 import io.mosip.registration.processor.core.eventbus.MosipEventBusFactory;
@@ -29,7 +30,11 @@ import io.mosip.registration.processor.rest.client.audit.builder.AuditLogRequest
 import io.mosip.registration.processor.status.dto.InternalRegistrationStatusDto;
 import io.mosip.registration.processor.status.dto.RegistrationStatusDto;
 import io.mosip.registration.processor.status.service.RegistrationStatusService;
+import io.vertx.core.AsyncResult;
+import io.vertx.core.Future;
+import io.vertx.core.Handler;
 import io.vertx.core.Vertx;
+import io.vertx.core.VertxOptions;
 import io.vertx.ext.web.Router;
 
 
@@ -61,6 +66,34 @@ public class ExternalStageTest {
 	public void testDeployVerticle() {
 		externalStage.deployVerticle();
 	}
+
+	@Test
+	public void testDeployVerticleWithLocalProfile() throws UnsupportedEventBusTypeException {
+		String previousProfile = System.getProperty("spring.profiles.active");
+		Vertx vertx = Mockito.mock(Vertx.class);
+		try (var vertxFactory = Mockito.mockStatic(Vertx.class)) {
+			System.setProperty("spring.profiles.active", "local");
+			vertxFactory.when(() -> Vertx.vertx(any(VertxOptions.class))).thenReturn(vertx);
+			Mockito.doAnswer(invocation -> {
+				Handler<AsyncResult<String>> handler = invocation.getArgument(1);
+				handler.handle(Future.succeededFuture("external-stage"));
+				return null;
+			}).when(vertx).deployVerticle(Mockito.same(externalStage),
+					Mockito.<Handler<AsyncResult<String>>>any());
+
+			externalStage.deployVerticle();
+
+			Mockito.verify(mosipEventBusFactory)
+					.getEventBus(vertx, "vertx", externalStage.getClass().getSimpleName());
+		} finally {
+			if (previousProfile == null) {
+				System.clearProperty("spring.profiles.active");
+			} else {
+				System.setProperty("spring.profiles.active", previousProfile);
+			}
+		}
+	}
+
 	@Mock
 	private MosipEventBusFactory mosipEventBusFactory;
 
