@@ -34,7 +34,6 @@ This repository is the reference for how a country can adapt MOSIP:
 | Kernel SPIs | ID-object validator, MSG91 SMS, ClamAV virus scanner (`META-INF/spring.factories`) |
 | Registration processor | External stage (Vert.x) + External Integration Service stub REST |
 | Identity | Keycloak login theme (FTL) |
-| Deploy | Helm chart for booking (`helm/prereg-booking`; service is moved to mosip/pre-registration) |
 
 Angular UIs (`pre-registration-ui`, `admin-ui`) live in their own MOSIP repositories, not this tree. Booking REST (`pre-registration-booking-service`) is moved — see [Moved: pre-registration-booking-service](#moved-pre-registration-booking-service). Coverage is produced at build time (`mvn clean verify` → `target/site/jacoco/index.html`); TestNG report archives are not checked in.
 
@@ -58,7 +57,6 @@ mosip-ref-impl/
 ├── registration-processor/                   registration-processor-ref-parent
 │   ├── registration-processor-external-stage/
 │   └── registration-processor-external-integration-service/
-├── helm/prereg-booking/                      Kubernetes chart
 ├── licenses/                                 third-party texts + NOTICE
 ├── .github/workflows/                        CI (kattu Java 21)
 ├── deploy.sh  LICENSE  NOTICE  README.md
@@ -76,21 +74,20 @@ mosip-ref-impl/
 | [registration-processor-external-integration-service](registration-processor/registration-processor-external-integration-service) | `registration-processor-ref-parent` | Country EIS stub REST | **8201**, path `/registrationprocessor/v1/eis` |
 | [registration-processor-external-stage](registration-processor/registration-processor-external-stage) | `registration-processor-ref-parent` | Vert.x stage → POST EIS | eventbus **5736**, HTTP **8095** |
 | [keycloak](keycloak) | — | Login theme | FTL under `theme/base/login/` |
-| [helm/prereg-booking](helm/prereg-booking) | — | Booking Helm chart (image from mosip/pre-registration) | namespace `prereg` |
 
 Each module has its own `README.md` with artifact id, build, config, and (where applicable) Swagger.
 
 ## Moved: pre-registration-booking-service
 
-`pre-registration-booking-service` (Spring Boot `/appointment/**`, laptop `run-local` on **9095**) is **moved** to mosip/pre-registration.
+`pre-registration-booking-service` (Spring Boot `/appointment/**`) is **moved** to mosip/pre-registration and merged into `pre-registration-service`.
 
 | | |
 |---|---|
-| New home | [mosip/pre-registration](https://github.com/mosip/pre-registration/tree/issue-1063-consolidate-pre-reg-services) branch `issue-1063-consolidate-pre-reg-services` |
-| What moved | Service sources, `run-local`, Dockerfile, module README |
-| What stays here | [helm/prereg-booking](helm/prereg-booking) (K8s chart for the booking image; destination `helm/` does not yet list `prereg-booking`) |
+| New home | [mosip/pre-registration](https://github.com/mosip/pre-registration) `pre-registration/pre-registration-service` (package `io.mosip.preregistration.booking`) |
+| What moved | Service sources, `run-local`, Dockerfile, module README, Helm chart |
+| Deploy | `helm/prereg-service` in mosip/pre-registration (routes `/preregistration/v1/appointment`) |
 
-Use that pre-registration tree for build, local run, Docker, and Swagger. Do not add the booking module back under `mosip-ref-impl`.
+Use that pre-registration tree for build, local run, Docker, Swagger, and Helm. Do not add the booking module or chart back under `mosip-ref-impl`.
 
 ## Prerequisites
 
@@ -320,21 +317,13 @@ docker run -d -p <port>:<port> --name <service-name> <service-name>
 docker ps
 ```
 
-EIS and external-stage have Dockerfiles under `registration-processor/<module>/`. Booking image is built from mosip/pre-registration.
+EIS and external-stage have Dockerfiles under `registration-processor/<module>/`. Booking is built and deployed from mosip/pre-registration (`pre-registration-service`).
 
 ## Kubernetes / Helm
 
 Sandbox: [Sandbox Deployment Guide](https://docs.mosip.io/1.2.0/deploymentnew/v3-installation).
 
-Booking chart (image comes from mosip/pre-registration; chart sources stay here until that repo publishes `prereg-booking`):
-
-```text
-kubectl create namespace prereg
-helm repo add mosip https://mosip.github.io
-helm -n prereg install my-release mosip/prereg-booking
-```
-
-Chart sources: [helm/prereg-booking](helm/prereg-booking). Service sources: [Moved](#moved-pre-registration-booking-service).
+This repo has no Helm charts. Booking is deployed by `helm/prereg-service` in [mosip/pre-registration](https://github.com/mosip/pre-registration) (see [Moved](#moved-pre-registration-booking-service)). JVM flags for the EIS and external-stage images come from `JDK_JAVA_OPTIONS`, set by the deployment.
 
 ## Documentation
 
