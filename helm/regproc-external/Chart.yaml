@@ -1,0 +1,20 @@
+apiVersion: v2
+appVersion: ""
+dependencies:
+- name: common
+  repository: https://charts.bitnami.com/bitnami
+  tags:
+  - bitnami-common
+  version: 1.x.x
+description: A Helm chart for MOSIP Registration Processor External Integration stage
+home: https://mosip.io
+keywords:
+- mosip
+- regproc-external
+- regproc
+maintainers:
+- email: info@mosip.io
+  name: MOSIP
+name: regproc-external
+type: application
+version: 1.4.0-develop

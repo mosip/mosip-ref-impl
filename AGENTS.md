@@ -16,6 +16,7 @@ mosip-ref-impl/
 ├── registration-processor/              registration-processor-ref-parent → AGENTS.md
 │   ├── registration-processor-external-stage/                 Vert.x → EIS  run-local → AGENTS.md
 │   └── registration-processor-external-integration-service/   EIS stub REST run-local → AGENTS.md
+├── helm/                                regproc-external, regproc-eis charts → AGENTS.md
 ├── licenses/                            NOTICE texts
 ├── .github/                             CI; never read keys/              → AGENTS.md
 ├── deploy.sh  LICENSE  NOTICE  README.md

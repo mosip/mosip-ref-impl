@@ -34,6 +34,7 @@ This repository is the reference for how a country can adapt MOSIP:
 | Kernel SPIs | ID-object validator, MSG91 SMS, ClamAV virus scanner (`META-INF/spring.factories`) |
 | Registration processor | External stage (Vert.x) + External Integration Service stub REST |
 | Identity | Keycloak login theme (FTL) |
+| Deploy | Helm charts for external-stage and EIS (`helm/regproc-external`, `helm/regproc-eis`) |
 
 Angular UIs (`pre-registration-ui`, `admin-ui`) live in their own MOSIP repositories, not this tree. Booking REST (`pre-registration-booking-service`) is moved — see [Moved: pre-registration-booking-service](#moved-pre-registration-booking-service). Coverage is produced at build time (`mvn clean verify` → `target/site/jacoco/index.html`); TestNG report archives are not checked in.
 
@@ -57,6 +58,7 @@ mosip-ref-impl/
 ├── registration-processor/                   registration-processor-ref-parent
 │   ├── registration-processor-external-stage/
 │   └── registration-processor-external-integration-service/
+├── helm/                                     regproc-external, regproc-eis charts
 ├── licenses/                                 third-party texts + NOTICE
 ├── .github/workflows/                        CI (kattu Java 21)
 ├── deploy.sh  LICENSE  NOTICE  README.md
@@ -74,6 +76,8 @@ mosip-ref-impl/
 | [registration-processor-external-integration-service](registration-processor/registration-processor-external-integration-service) | `registration-processor-ref-parent` | Country EIS stub REST | **8201**, path `/registrationprocessor/v1/eis` |
 | [registration-processor-external-stage](registration-processor/registration-processor-external-stage) | `registration-processor-ref-parent` | Vert.x stage → POST EIS | eventbus **5736**, HTTP **8095** |
 | [keycloak](keycloak) | — | Login theme | FTL under `theme/base/login/` |
+| [helm/regproc-external](helm/regproc-external) | — | Helm chart for external-stage | namespace `regproc` |
+| [helm/regproc-eis](helm/regproc-eis) | — | Helm chart for EIS | namespace `regproc` |
 
 Each module has its own `README.md` with artifact id, build, config, and (where applicable) Swagger.
 
@@ -323,7 +327,21 @@ EIS and external-stage have Dockerfiles under `registration-processor/<module>/`
 
 Sandbox: [Sandbox Deployment Guide](https://docs.mosip.io/1.2.0/deploymentnew/v3-installation).
 
-This repo has no Helm charts. Booking is deployed by `helm/prereg-service` in [mosip/pre-registration](https://github.com/mosip/pre-registration) (see [Moved](#moved-pre-registration-booking-service)). JVM flags for the EIS and external-stage images come from `JDK_JAVA_OPTIONS`, set by the deployment.
+Charts for the two deployable services (published to `https://mosip.github.io/mosip-helm` by `.github/workflows/chart-lint-publish.yml`):
+
+| Chart | Service | Image |
+|---|---|---|
+| [helm/regproc-external](helm/regproc-external) | registration-processor-external-stage (8095) | `mosipdev/registration-processor-external-stage:release-1.4.x` |
+| [helm/regproc-eis](helm/regproc-eis) | registration-processor-external-integration-service (8201) | `mosipdev/registration-processor-external-integration-service:release-1.4.x` |
+
+```text
+kubectl create namespace regproc
+helm repo add mosip https://mosip.github.io/mosip-helm
+helm -n regproc install regproc-external mosip/regproc-external
+helm -n regproc install regproc-eis mosip/regproc-eis
+```
+
+JVM flags come from `additionalResources.javaOpts` → `JDK_JAVA_OPTIONS`. Booking is deployed by `helm/prereg-service` in [mosip/pre-registration](https://github.com/mosip/pre-registration) (see [Moved](#moved-pre-registration-booking-service)).
 
 ## Documentation
 
