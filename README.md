@@ -34,7 +34,7 @@ This repository is the reference for how a country can adapt MOSIP:
 | Kernel SPIs | ID-object validator, MSG91 SMS, ClamAV virus scanner (`META-INF/spring.factories`) |
 | Registration processor | External stage (Vert.x) + External Integration Service stub REST |
 | Identity | Keycloak login theme (FTL) |
-| Deploy | Helm charts for external-stage and EIS (`helm/regproc-external`, `helm/regproc-eis`) |
+| Deploy | Helm chart for booking (`helm/prereg-booking`; service is moved to mosip/pre-registration) |
 
 Angular UIs (`pre-registration-ui`, `admin-ui`) live in their own MOSIP repositories, not this tree. Booking REST (`pre-registration-booking-service`) is moved — see [Moved: pre-registration-booking-service](#moved-pre-registration-booking-service). Coverage is produced at build time (`mvn clean verify` → `target/site/jacoco/index.html`); TestNG report archives are not checked in.
 
