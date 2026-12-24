@@ -30,3 +30,4 @@ test.txt
 **/*.iml
 .vscode
 authentication-demo-ui/keys/
+.github/keys/
