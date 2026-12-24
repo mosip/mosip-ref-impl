@@ -41,3 +41,4 @@ authentication-demo-ui/keys/
 **/.project
 **/.settings/
 .sts4-cache/
+.github/keys/
